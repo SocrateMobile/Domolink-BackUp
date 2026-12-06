@@ -6,7 +6,7 @@ import re
 DOMAIN = "domolink_backup"
 NAME = "DomoLink-BackUp"
 DEFAULT_NAME = NAME
-VERSION = "1.5.26"
+VERSION = "1.5.27"
 
 # Backup and Restore Types
 BACKUP_TYPE_FULL = "full"

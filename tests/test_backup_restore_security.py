@@ -17,7 +17,7 @@ def test_manifest_structure_and_version():
 
     assert manifest["domain"] == "domolink_backup"
     assert manifest["name"] == "DomoLink-BackUp"
-    assert manifest["version"] == "1.5.25"
+    assert manifest["version"] == "1.5.27"
     assert manifest["codeowners"] == ["@SocrateMobile"]
     assert manifest["iot_class"] == "local_polling"
 

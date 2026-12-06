@@ -992,6 +992,7 @@ async def async_upload_backup_to_local_agent(
     await local_agent.async_upload_backup(
         open_stream=_open_stream,
         backup=agent_backup,
+        on_progress=lambda **kwargs: None,
     )
     _LOGGER.info(
         "DomoLink-BackUp: Archive '%s' (slug: %s) enregistrée auprès de l'agent '%s' via async_upload_backup",
@@ -2272,10 +2273,10 @@ class DomoLinkBackupCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             else:
                 candidate_dirs = await self.hass.async_add_executor_job(self._get_candidate_backup_dirs)
                 candidate_dirs.append(self.hass.config.path("backups"))
-                if os.path.isdir("/backup"):
-                    candidate_dirs.append("/backup")
 
                 def _check_safe_path() -> bool:
+                    if os.path.isdir("/backup"):
+                        candidate_dirs.append("/backup")
                     real_file = os.path.realpath(file_path)
                     for d in candidate_dirs:
                         real_dir = os.path.realpath(d)
