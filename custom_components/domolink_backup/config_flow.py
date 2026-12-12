@@ -32,6 +32,7 @@ from .const import (
     CONF_NAS_TYPE,
     CONF_PROTOCOL,
     CONF_RETENTION_DAYS,
+    CONF_SHOW_SIDEBAR_PANEL,
     CONF_TELEGRAM_CHAT_ID,
     CONF_TELEGRAM_ENABLED,
     CONF_TELEGRAM_NOTIFY_ON_ERROR,
@@ -303,6 +304,10 @@ class DomoLinkBackupOptionsFlow(config_entries.OptionsFlow):
                 vol.Required(CONF_PROTOCOL, default=current_proto): selector.SelectSelector(
                     selector.SelectSelectorConfig(options=proto_options, mode=selector.SelectSelectorMode.DROPDOWN)
                 ),
+                vol.Optional(
+                    CONF_SHOW_SIDEBAR_PANEL,
+                    default=bool(self.options.get(CONF_SHOW_SIDEBAR_PANEL, True)),
+                ): bool,
             }
         )
 

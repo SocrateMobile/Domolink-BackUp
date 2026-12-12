@@ -7,7 +7,8 @@
         "data": {
           "name": "Nom de l'intégration",
           "nas_type": "Profil NAS / Destination",
-          "protocol": "Protocole de transfert"
+          "protocol": "Protocole de transfert",
+          "show_sidebar_panel": "Afficher le panneau dans la barre latérale"
         }
       },
       "credentials": {
@@ -70,7 +71,8 @@
         "title": "Modifier la destination de sauvegarde",
         "data": {
           "nas_type": "Profil NAS / Destination",
-          "protocol": "Protocole de transfert"
+          "protocol": "Protocole de transfert",
+          "show_sidebar_panel": "Afficher le panneau dans la barre latérale"
         }
       },
       "credentials": {

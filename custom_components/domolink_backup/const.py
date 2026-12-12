@@ -6,7 +6,7 @@ import re
 DOMAIN = "domolink_backup"
 NAME = "DomoLink-BackUp"
 DEFAULT_NAME = NAME
-VERSION = "1.5.27"
+VERSION = "1.5.26"
 
 # Backup and Restore Types
 BACKUP_TYPE_FULL = "full"
@@ -24,6 +24,7 @@ STORAGE_VERSION = 1
 CONF_DESTINATION_TYPE = "destination_type"
 CONF_NAS_TYPE = "nas_type"
 CONF_PROTOCOL = "protocol"
+CONF_SHOW_SIDEBAR_PANEL = "show_sidebar_panel"
 
 # Protocol types
 PROTO_FTP = "ftp"

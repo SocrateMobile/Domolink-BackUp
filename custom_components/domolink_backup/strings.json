@@ -7,7 +7,8 @@
         "data": {
           "name": "Integration Name",
           "nas_type": "NAS Profile / Destination",
-          "protocol": "Transfer Protocol"
+          "protocol": "Transfer Protocol",
+          "show_sidebar_panel": "Show sidebar panel"
         }
       },
       "credentials": {
@@ -70,7 +71,8 @@
         "title": "Change Backup Destination",
         "data": {
           "nas_type": "NAS Profile / Destination",
-          "protocol": "Transfer Protocol"
+          "protocol": "Transfer Protocol",
+          "show_sidebar_panel": "Show sidebar panel"
         }
       },
       "credentials": {

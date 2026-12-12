@@ -70,6 +70,7 @@ from .const import (
     CONF_NAS_TYPE,
     CONF_PROTOCOL,
     CONF_RETENTION_DAYS,
+    CONF_SHOW_SIDEBAR_PANEL,
     CONF_GOOGLE_DRIVE_SECRET_KEY,
     CONF_TELEGRAM_CHAT_ID,
     CONF_TELEGRAM_ENABLED,
@@ -137,7 +138,7 @@ from .storage_engine import DomoLinkStorageEngine
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[str] = ["sensor", "button"]
+PLATFORMS: list[str] = ["sensor", "button", "switch"]
 
 BACKUP_ARCHIVE_EXTENSIONS = ("*.tar", "*.tar.gz", "*.tgz")
 
@@ -992,7 +993,6 @@ async def async_upload_backup_to_local_agent(
     await local_agent.async_upload_backup(
         open_stream=_open_stream,
         backup=agent_backup,
-        on_progress=lambda **kwargs: None,
     )
     _LOGGER.info(
         "DomoLink-BackUp: Archive '%s' (slug: %s) enregistrée auprès de l'agent '%s' via async_upload_backup",
@@ -2273,10 +2273,10 @@ class DomoLinkBackupCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             else:
                 candidate_dirs = await self.hass.async_add_executor_job(self._get_candidate_backup_dirs)
                 candidate_dirs.append(self.hass.config.path("backups"))
+                if os.path.isdir("/backup"):
+                    candidate_dirs.append("/backup")
 
                 def _check_safe_path() -> bool:
-                    if os.path.isdir("/backup"):
-                        candidate_dirs.append("/backup")
                     real_file = os.path.realpath(file_path)
                     for d in candidate_dirs:
                         real_dir = os.path.realpath(d)
@@ -2854,25 +2854,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 cache_headers=False,
             )
 
-        try:
-            frontend.async_register_built_in_panel(
-                hass,
-                component_name="custom",
-                sidebar_title=NAME,  # "DomoLink-BackUp" as requested!
-                sidebar_icon="mdi:archive-arrow-up",
-                frontend_url_path="domolink_backup",
-                config={
-                    "_panel_custom": {
-                        "name": "domolink-backup-panel",
-                        "module_url": f"/domolink_backup_frontend/domolink-backup-panel.js?v={VERSION}",
-                    }
-                },
-                require_admin=True,
-            )
-            _LOGGER.info("DomoLink-BackUp: Panneau latéral enregistré avec le titre '%s'", NAME)
-        except ValueError:
-            # Panel already registered
-            pass
+        if entry.options.get(CONF_SHOW_SIDEBAR_PANEL, entry.data.get(CONF_SHOW_SIDEBAR_PANEL, True)):
+            _async_register_panel(hass)
+        else:
+            _async_remove_panel(hass)
 
     # ─── Enregistrement des Services Home Assistant ───
     async def _handle_create_backup(call: ServiceCall) -> None:
@@ -3328,6 +3313,37 @@ def _register_websocket_commands(hass: HomeAssistant) -> None:
             pass
 
 
+def _async_register_panel(hass: HomeAssistant) -> None:
+    """Register the DomoLink-BackUp sidebar panel."""
+    try:
+        frontend.async_register_built_in_panel(
+            hass,
+            component_name="custom",
+            sidebar_title=NAME,
+            sidebar_icon="mdi:archive-arrow-up",
+            frontend_url_path="domolink_backup",
+            config={
+                "_panel_custom": {
+                    "name": "domolink-backup-panel",
+                    "module_url": f"/domolink_backup_frontend/domolink-backup-panel.js?v={VERSION}",
+                }
+            },
+            require_admin=True,
+            update=True,
+        )
+        _LOGGER.info("DomoLink-BackUp: Panneau latéral enregistré avec le titre '%s'", NAME)
+    except Exception as err:
+        _LOGGER.debug("DomoLink-BackUp: panneau latéral déjà enregistré ou erreur: %s", err)
+
+
+def _async_remove_panel(hass: HomeAssistant) -> None:
+    """Remove the DomoLink-BackUp sidebar panel."""
+    try:
+        frontend.async_remove_panel(hass, "domolink_backup")
+    except Exception:
+        pass
+
+
 async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Reload integration when options are changed."""
     await hass.config_entries.async_reload(entry.entry_id)
@@ -3356,9 +3372,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 except Exception:
                     pass
 
-            try:
-                frontend.async_remove_panel(hass, "domolink_backup")
-            except Exception:
-                pass
+            _async_remove_panel(hass)
 
     return unload_ok
